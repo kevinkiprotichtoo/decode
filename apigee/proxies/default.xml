@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ProxyEndpoint name="default">
+  <DisplayName>MPESA Express MCP Proxy Endpoint</DisplayName>
+  <Description>Entry point for MPESA Express MCP API requests</Description>
+  
+  <Flows>
+    <Flow name="HealthCheck">
+      <Description>Health endpoint - no authentication required</Description>
+      <Request/>
+      <Response/>
+      <Condition>(proxy.pathsuffix MatchesPath "/health") or (proxy.pathsuffix MatchesPath "/readiness")</Condition>
+    </Flow>
+    
+    <Flow name="MobileMoneyMCP">
+      <Description>Default flow for all MCP requests</Description>
+      <Request>
+        <Step>
+          <Name>OAuth2-VerifyAccessToken</Name>
+        </Step>
+        <Step>
+          <Name>RateLimit-Standard</Name>
+          <Condition>request.verb = "POST"</Condition>
+        </Step>
+      </Request>
+      <Response/>
+    </Flow>
+  </Flows>
+  
+  <HTTPProxyConnection>
+    <BasePath>/mpesa-express-mcp</BasePath>
+    <Properties/>
+    <VirtualHost>default</VirtualHost>
+  </HTTPProxyConnection>
+  
+  <RouteRule name="default">
+    <TargetEndpoint>CloudRunBackend</TargetEndpoint>
+  </RouteRule>
+</ProxyEndpoint>

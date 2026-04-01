@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TargetEndpoint name="CloudRunBackend">
+  <DisplayName>Cloud Run Backend</DisplayName>
+  <Description>Target endpoint for Cloud Run-hosted MPESA Express MCP service</Description>
+  
+  <HTTPTargetConnection>
+    <URL>https://mpesa-express-mcp-${CLOUD_RUN_SERVICE_URL}</URL>
+    <SSLInfo>
+      <Enabled>true</Enabled>
+      <ClientAuthEnabled>false</ClientAuthEnabled>
+      <KeyStore/>
+      <TrustStore/>
+      <CiphySuites/>
+    </SSLInfo>
+    <ConnectTimeoutInSec>30</ConnectTimeoutInSec>
+    <ReceiveTimeoutInSec>60</ReceiveTimeoutInSec>
+    <Properties/>
+  </HTTPTargetConnection>
+  
+  <LoadBalancer algorithm="round_robin">
+    <Server name="CloudRunServer">
+      <Hostname>mpesa-express-mcp-xxxxx-uc.a.run.app</Hostname>
+      <Port>443</Port>
+      <IsHealthy>true</IsHealthy>
+    </Server>
+  </LoadBalancer>
+</TargetEndpoint>

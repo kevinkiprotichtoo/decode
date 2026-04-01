@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<VerifyAPIKey async="true" continueOnError="false" enabled="true" name="APIKey-Verify">
+  <DisplayName>Verify API Key</DisplayName>
+  <Properties/>
+  <APIKey ref="request.header.X-API-Key"/>
+  <Operation>VerifyApiKey</Operation>
+</VerifyAPIKey>

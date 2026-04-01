@@ -1,0 +1,79 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: mpesa-express-mcp
+  namespace: default
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "1"
+        autoscaling.knative.dev/maxScale: "10"
+    spec:
+      serviceAccountName: mpesa-express-mcp-sa
+      containers:
+      - image: gcr.io/YOUR_PROJECT_ID/mpesa-express-mcp:latest
+        ports:
+        - containerPort: 8080
+          name: http1
+        env:
+        - name: NODE_ENV
+          value: "production"
+        - name: LOG_LEVEL
+          value: "info"
+        - name: GCP_PROJECT_ID
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: MPESA_ENVIRONMENT
+          value: "sandbox"
+        - name: MPESA_CONSUMER_KEY
+          valueFrom:
+            secretKeyRef:
+              name: mpesa-credentials
+              key: consumer-key
+        - name: MPESA_CONSUMER_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: mpesa-credentials
+              key: consumer-secret
+        - name: MPESA_SHORTCODE
+          valueFrom:
+            secretKeyRef:
+              name: mpesa-credentials
+              key: shortcode
+        - name: MPESA_PASSKEY
+          valueFrom:
+            secretKeyRef:
+              name: mpesa-credentials
+              key: passkey
+        - name: MPESA_INITIATOR_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mpesa-credentials
+              key: initiator-password
+        - name: OAUTH2_AUDIENCE
+          value: "https://mpesa-express-mcp.example.com"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /readiness
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "1000m"

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OAuthV2 async="true" continueOnError="false" enabled="true" name="OAuth2-VerifyAccessToken">
+  <DisplayName>OAuth2 Verify Access Token</DisplayName>
+  <Properties/>
+  <Operation>VerifyAccessToken</Operation>
+  <ExternalAuthorizationServer>false</ExternalAuthorizationServer>
+  <Scope>mpesa.express.stk_push mpesa.express.query</Scope>
+  <GenerateResponse>true</GenerateResponse>
+</OAuthV2>

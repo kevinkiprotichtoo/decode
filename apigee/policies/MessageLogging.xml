@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MessageLogging async="true" continueOnError="true" enabled="true" name="MessageLogging">
+  <DisplayName>Message Logging</DisplayName>
+  <Properties/>
+  <Syslog>
+    <Message>{"timestamp":"$now","method":"$httpRequest.verb","path":"$httpRequest.path","client_ip":"$sourceIp","response_code":"$httpResponse.status"}</Message>
+    <Host>syslog.example.com</Host>
+    <Port>514</Port>
+    <Protocol>UDP</Protocol>
+  </Syslog>
+</MessageLogging>

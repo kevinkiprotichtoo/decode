@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RateLimit async="true" continueOnError="false" enabled="true" name="RateLimit-Standard">
+  <DisplayName>Rate Limit</DisplayName>
+  <Properties/>
+  <Identifier ref="client_id"/>
+  <MessageWeight ref="request.header.X-Message-Weight">1</MessageWeight>
+  <Distributed>true</Distributed>
+  <Allow count="100" time="900"/>
+  <TimeUnit>second</TimeUnit>
+  <AsynchronousProcessing>true</AsynchronousProcessing>
+</RateLimit>

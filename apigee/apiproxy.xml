@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<APIProxy revision="1" name="mpesa-express-mcp">
+  <DisplayName>MPESA Express MCP API</DisplayName>
+  <Description>Secure MPESA Express MCP server API proxy with authentication and rate limiting</Description>
+  
+  <Policies>
+    <!-- Authentication flow -->
+    <Policy name="OAuth2-VerifyAccessToken">
+      <DisplayName>Verify OAuth2 Token</DisplayName>
+    </Policy>
+    <Policy name="APIKey-Verify">
+      <DisplayName>Verify API Key</DisplayName>
+    </Policy>
+    
+    <!-- Rate limiting -->
+    <Policy name="RateLimit-Standard">
+      <DisplayName>Standard Rate Limit</DisplayName>
+    </Policy>
+    
+    <!-- Request/Response transformation -->
+    <Policy name="AddCORSHeaders">
+      <DisplayName>Add CORS Headers</DisplayName>
+    </Policy>
+    
+    <!-- Logging -->
+    <Policy name="MessageLogging">
+      <DisplayName>Log API Calls</DisplayName>
+    </Policy>
+  </Policies>
+  
+  <ProxyEndpoints>
+    <ProxyEndpoint name="default">
+      <Description>Default proxy endpoint for MPESA Express MCP</Description>
+      <Flows>
+        <Flow name="DefaultFlow">
+          <Description>Default flow for MCP requests</Description>
+          <Request>
+            <Step>
+              <Name>AddCORSHeaders</Name>
+            </Step>
+            <Step>
+              <Name>OAuth2-VerifyAccessToken</Name>
+              <Condition>(request.path MatchesPath "/rpc") and (request.verb = "POST")</Condition>
+            </Step>
+            <Step>
+              <Name>RateLimit-Standard</Name>
+            </Step>
+            <Step>
+              <Name>MessageLogging</Name>
+            </Step>
+          </Request>
+          <Response>
+            <Step>
+              <Name>AddCORSHeaders</Name>
+            </Step>
+          </Response>
+          <Condition>true</Condition>
+        </Flow>
+        <Flow name="HealthCheckFlow">
+          <Description>Health check flow - no authentication required</Description>
+          <Request>
+            <Step>
+              <Name>AddCORSHeaders</Name>
+            </Step>
+          </Request>
+          <Response>
+            <Step>
+              <Name>AddCORSHeaders</Name>
+            </Step>
+          </Response>
+          <Condition>(request.path = "/health") or (request.path = "/readiness")</Condition>
+        </Flow>
+      </Flows>
+      <HTTPProxyConnection>
+        <BasePath>/mpesa-express-mcp</BasePath>
+        <Properties/>
+        <VirtualHost>default</VirtualHost>
+      </HTTPProxyConnection>
+    </ProxyEndpoint>
+  </ProxyEndpoints>
+  
+  <TargetEndpoints>
+    <TargetEndpoint name="CloudRunBackend">
+      <Description>Cloud Run backend target</Description>
+      <HTTPTargetConnection>
+        <URL>https://mpesa-express-mcp-xxxxx-uc.a.run.app</URL>
+        <SSLInfo>
+          <Enabled>true</Enabled>
+        </SSLInfo>
+        <Properties/>
+      </HTTPTargetConnection>
+      <Flows/>
+    </TargetEndpoint>
+  </TargetEndpoints>
+</APIProxy>
